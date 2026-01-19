@@ -14,12 +14,6 @@
   MeColorSensor colorsensorSX(PORT_8);      // sensore di colore sx
   MeUltrasonicSensor ultraFront(PORT_9);   // sensore ultrasuoni frontale
   MeUltrasonicSensor ultraSide(PORT_10);   // sensore ultrasuoni laterale
-  
-  //SOFTWARE
-  #define velocitaMotore 20                //velocità base del motore
-  #define CorreggiTraiettoria 50            //valore coefficiente correttivo traiettoria
-  #define numeroStatoCorrente 0             //stato iniziale
-  #define numeroStatoOld 0                  //stato precedente iniziale
 
   // MOTORE
     int velBase = velocitaMotore;     // Velocità base motore
