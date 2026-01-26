@@ -1,4 +1,5 @@
 /*---------------------LIBRERIE---------------------------*/
+  #include <Adafruit_NeoPixel.h> // Includi la libreria
   #include "MeAuriga.h"   //librerie Makeblock
   #include <Wire.h>
   //#include <cmath.h>
@@ -16,10 +17,13 @@
   MeUltrasonicSensor ultraSide(PORT_10);   // sensore ultrasuoni laterale
   
   //SOFTWARE
+  #define PIN       44            // Pin di Arduino
+  #define NUMPIXELS 12            // Numero di pixel
+  Adafruit_NeoPixel ring(NUMPIXELS, PIN, NEO_GRB + NEO_KHZ800); // Crea l'oggetto ring
   #define velocitaMotore 20                //velocità base del motore
   #define CorreggiTraiettoria 50            //valore coefficiente correttivo traiettoria
   #define numeroStatoCorrente 0             //stato iniziale
-  #define numeroStatoOld 0                  //stato precedente iniziale
+  #define numeroStatoOld 0      //stato precedente iniziale
 
   
 /*--------------------------------------------------------*/
@@ -272,15 +276,23 @@
   void vaidritto(){
     switch (seguilinea) {
       case S1_IN_S2_IN: // IN se rileva nero, OUT se non lo rileva
+        debugLED(255, 0, 0, 1, false); // s1 legge nero
+        debugLED(255, 0, 0, 3, true); // s2 legge nero
         error = 0;
         break;
       case S1_IN_S2_OUT:
+        debugLED(255, 0, 0, 1, false); //s1 legge nero
+        debugLED(255, 255, 255, 3, true); //s2 legge bianco
         error = -1;
         break;
       case S1_OUT_S2_IN:
+        debugLED(255, 255, 255, 1, false); //s1 legge bianco
+        debugLED(255, 0, 0, 3, true); //s2 legge nero
         error = +1;
         break;
       case S1_OUT_S2_OUT:
+        debugLED(255, 255, 255, 1, false); //s1 legge bianco
+        debugLED(255, 255, 255, 3, true); //s2 legge bianco
         statoOld = statoCorrente;
         statoCorrente = Tratteggio;                      // se tutto bianco è tratteggio
         break;
@@ -292,6 +304,25 @@
     motorDx.setMotorPwm(-pwmDX);
     motorSx.setMotorPwm(pwmSX);
   }
+
+/*---------------------------------------------------------------------------------------------DEBUGLED------------------------------------*/
+void debugLED(int r, int g, int b, short led, bool clear) {
+  /*
+  r = variabile del rosso (0 - 255)
+  g = variabile del verde (0 - 255)
+  b = variabile del blu (0 - 255)
+  led = numero led (0 - 11)
+  clear = led reset if true
+  */
+ for (int i=0; i<12; i++) {
+    ring.setPixelColor(i, ring.Color(r, g, b));
+    ring.show();
+    delay(250);
+ }
+  if (clear) {
+    ring.clear();
+  }
+}
 
 
 /*---------------------------------------------------------------------------------------------SETUP------------------------------------*/
