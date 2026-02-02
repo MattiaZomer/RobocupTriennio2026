@@ -273,7 +273,15 @@
 /*--------------------------------------------------------------------------------------------------------------------------------------*/
 
   /*---------------------------------------------------------------------------------------------VAIDRITTO--------------------------------*/
-  void vaidritto(){
+  void vaidritto() {
+
+    redvalueDX   = colorsensorDX.ReturnRedData();
+    greenvalueDX = colorsensorDX.ReturnGreenData();
+    bluevalueDX  = colorsensorDX.ReturnBlueData();
+    redvalueSX   = colorsensorSX.ReturnRedData();
+    greenvalueSX = colorsensorSX.ReturnGreenData();
+    bluevalueSX  = colorsensorSX.ReturnBlueData();
+
     switch (seguilinea) {
       case S1_IN_S2_IN: // IN se rileva nero, OUT se non lo rileva
         debugLED(255, 0, 0, 1, false); // s1 legge nero
@@ -294,7 +302,7 @@
         debugLED(255, 255, 255, 1, false); //s1 legge bianco
         debugLED(255, 255, 255, 3, true); //s2 legge bianco
         statoOld = statoCorrente;
-        statoCorrente = Tratteggio;                      // se tutto bianco è tratteggio
+        statoCorrente = Tratteggio;
         break;
       default: break;
     }
@@ -303,6 +311,39 @@
     pwmDX = constrain(int(velBase - correction), 0, 255);
     motorDx.setMotorPwm(-pwmDX);
     motorSx.setMotorPwm(pwmSX);
+
+    if (statoCorrente == Tratteggio) {
+      debugLED(0, 0, 255, 1, true); // debug tratteggio (DA RIMUOVERE)
+      pwmSX = constrain(int (velBase), 0, 255);
+      pwmDX = constrain(int (velBase), 0, 255);
+      motorDx.setMotorPwm(-pwmDX);
+      motorSx.setMotorPwm(pwmSX);
+      delay(750);
+      statoCorrente = 0;
+    }
+
+    if (redvalueDX < 30 && bluevalueDX < 30 && greenvalueDX > 200) { // Caso verde dx
+      if (redvalueSX < 30 && bluevalueSX < 30 && greenvalueSX > 200) { // Caso doppio verde
+        pwmSX = constrain(int (-velBase), 0, 255);
+        pwmDX = constrain(int (velBase), 0, 255);
+        motorDx.setMotorPwm(-pwmDX);
+        motorSx.setMotorPwm(pwmSX);
+        delay(500);
+      }
+      pwmSX = constrain(int (velBase), 0, 255);
+      pwmDX = constrain(0, 0, 255);
+      motorDx.setMotorPwm(-pwmDX);
+      motorSx.setMotorPwm(pwmSX);
+      delay(500);
+    }
+    else if (redvalueSX < 30 && bluevalueSX < 30 && greenvalueSX > 200) { // Caso verde sx
+      pwmSX = constrain(0, 0, 255);
+        pwmDX = constrain(int (velBase), 0, 255);
+        motorDx.setMotorPwm(-pwmDX);
+        motorSx.setMotorPwm(pwmSX);
+        delay(500);
+    }
+
   }
 
 /*---------------------------------------------------------------------------------------------DEBUGLED------------------------------------*/
@@ -314,8 +355,7 @@ void debugLED(int r, int g, int b, short led, bool clear) {
   led = numero led (0 - 11)
   clear = led reset if true
   */
- for (int i=0; i<12; i++) {
-    ring.setPixelColor(i, ring.Color(r, g, b));
+    ring.setPixelColor(led, ring.Color(r, g, b));
     ring.show();
     delay(250);
  }
